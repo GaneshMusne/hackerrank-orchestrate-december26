@@ -1,0 +1,118 @@
+Table marketing_requests {
+  case_id text [pk]
+  campaign_id text [not null]
+  question text [not null]
+  as_of text [not null]
+  decision_deadline text
+  budget_usd real [not null]
+  objective text [not null]
+  success_event text [not null]
+  outcome_value_usd real
+  incentive_cost_usd real
+  secondary_metric text [not null]
+  secondary_operator text [not null]
+  secondary_limit_pct real [not null]
+}
+
+Table case_scopes {
+  scope_id text [pk]
+  case_id text [note: 'Nullable for peer/competitor scopes']
+  country text [not null]
+  region text
+  audience text [not null]
+  platform text [not null]
+  channel text [not null]
+  device text
+  os text
+  language text
+  age_band text
+  eligible integer
+  max_spend_usd real
+}
+
+Table ads {
+  ad_id text [pk]
+  campaign_id text [not null]
+  ad_copy text
+  cta text
+  media_path text [not null, default: '']
+  ad_source text [not null]
+  brand text [not null]
+}
+
+Table ad_limits {
+  limit_id text [pk]
+  scope_id text [not null]
+  ad_id text [not null]
+  max_spend_usd real
+  remaining_capacity integer
+  effective_on text [not null]
+  reported_on text [not null]
+  reason text [not null]
+}
+
+Table delivery_report {
+  delivery_id text [pk]
+  scope_id text [not null]
+  ad_id text [not null]
+  delivery_date text [not null]
+  impressions integer [not null]
+  clicks integer [not null]
+  interactions integer
+  video_starts integer
+  spend_usd real [not null]
+}
+
+Table outcome_reports {
+  report_id text [pk]
+  delivery_id text [not null]
+  event text [not null]
+  stage text [not null]
+  count integer
+  reported_on text [not null]
+  settles_on text
+  measurement_definition text
+}
+
+Table secondary_reports {
+  report_id text [pk]
+  delivery_id text [not null]
+  metric text [not null]
+  numerator integer
+  denominator integer
+  window_days integer [not null]
+  reported_on text [not null]
+  settles_on text
+}
+
+Table video_segment_metrics {
+  segment_report_id text [pk]
+  delivery_id text [not null]
+  segment_start_ms integer [not null]
+  segment_end_ms integer [not null]
+  playbacks_at_start integer [not null]
+  playbacks_at_end integer [not null]
+  cta_clicks integer
+  reported_on text [not null]
+}
+
+Table ab_tests {
+  comparison_id text [pk]
+  arm_id text [pk]
+  delivery_id text [pk]
+  assignment_method text [not null]
+  changed_element text [not null]
+  held_fixed text [not null]
+  reported_on text [not null]
+}
+
+// Relationships
+Ref: case_scopes.case_id > marketing_requests.case_id
+Ref: ad_limits.scope_id > case_scopes.scope_id
+Ref: ad_limits.ad_id > ads.ad_id
+Ref: delivery_report.scope_id > case_scopes.scope_id
+Ref: delivery_report.ad_id > ads.ad_id
+Ref: outcome_reports.delivery_id > delivery_report.delivery_id
+Ref: secondary_reports.delivery_id > delivery_report.delivery_id
+Ref: video_segment_metrics.delivery_id > delivery_report.delivery_id
+Ref: ab_tests.delivery_id > delivery_report.delivery_id
