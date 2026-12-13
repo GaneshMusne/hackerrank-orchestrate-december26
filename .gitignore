@@ -1,0 +1,26 @@
+# Virtual environments & dependencies
+.venv/
+code/.venv/
+node_modules/
+
+# Python & OS caches
+__pycache__/
+*/__pycache__/
+*.py[cod]
+.DS_Store
+code/.cache/
+
+# Secrets & local config (keep templates)
+.env
+*.env
+!.env.example
+
+# Repo-required exclusions: log, staged traces, and generated submission files
+log.txt
+agent-trace/
+agent-trace.zip
+code/traces/
+output.csv
+code.zip
+chat_transcript.zip
+submission-stage/
